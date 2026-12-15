@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "CampusHub ПР14 — таймаут читання тіла й повторний запит",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3014"
+    },
+    {
+      "key": "providerUrl",
+      "value": "http://127.0.0.1:4014"
+    }
+  ],
+  "item": [
+    {
+      "name": "Увімкнути body-slow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{providerUrl}}/_demo/mode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mode\":\"body-slow\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 і правильне тіло відповіді', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.eql({\"mode\":\"body-slow\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Погода для події 1 після затримки тіла",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/events/1/weather"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('504 і правильне тіло відповіді', function () {",
+              "    pm.response.to.have.status(504);",
+              "    pm.expect(pm.response.json()).to.eql({\"code\":\"UPSTREAM_TIMEOUT\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Повернути success",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{providerUrl}}/_demo/mode",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mode\":\"success\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 і правильне тіло відповіді', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.eql({\"mode\":\"success\"});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Повторно отримати погоду для події 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/events/1/weather"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 і правильне тіло відповіді', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json()).to.eql({\"temperature\":18});",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
